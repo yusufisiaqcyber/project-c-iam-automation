@@ -1,0 +1,19 @@
+name: Deploy IAM
+
+on:
+  workflow_dispatch: # Manual trigger for now; add push after testing
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: lab-deploy  # MUST match the trust policy sub
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::241904577109:role/project-c-github-deploy
+          aws-region: us-east-1
+      - run: aws sts get-caller-identity
