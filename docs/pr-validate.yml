@@ -1,0 +1,41 @@
+name: PR Validation & Security Scan
+
+on:
+  pull_request:
+    branches: [main]
+
+# Strict least-privilege: this workflow gets NO AWS credentials
+permissions:
+  contents: read
+
+jobs:
+  validate-and-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
+        with:
+          terraform_version: "1.9.8"
+
+      - name: Terraform Format Check
+        run: terraform -chdir=terraform/environments/lab fmt -check -recursive
+
+      - name: Terraform Init (No Backend)
+        run: terraform -chdir=terraform/environments/lab init -backend=false
+
+      - name: Terraform Validate
+        run: terraform -chdir=terraform/environments/lab validate
+
+      - name: Run Custom Wildcard Assertions
+        run: python3 tests/policy-assertions/deny-wildcards.py
+
+      - name: Run Checkov IaC Security Scan
+        uses: uses: bridgecrewio/checkov-action@fbad74212186c2f7e34d7c9ca11520926da12d14 # v12.3150.0 (Checkov 3.4.14)
+
+        with:
+          directory: terraform/
+          framework: terraform
+          soft_fail: false

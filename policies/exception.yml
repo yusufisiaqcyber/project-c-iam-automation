@@ -1,0 +1,10 @@
+# Documented Security Exceptions
+# Format:
+# - id: EXC-001
+#   rule: deny-wildcards
+#   resource: <ARN or file path>
+#   owner: <Your Name>
+#   rationale: <Why wildcard is strictly required by AWS>
+#   expiry: <YYYY-MM-DD>
+exceptions: []
+

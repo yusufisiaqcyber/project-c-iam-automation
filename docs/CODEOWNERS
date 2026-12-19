@@ -1,0 +1,4 @@
+# IAM and Terraform changes require security review
+terraform/ @yusufisiaqcyber
+policies/ @yusufisiaqcyber
+.github/workflows/ @yusufisiaqcyber
